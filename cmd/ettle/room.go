@@ -99,6 +99,7 @@ func selectBus(cfg runConfig) (transport.Transport, error) {
 
 func runRoom(args []string) error {
 	if len(args) == 0 {
+		//lint:ignore ST1005 a usage message, printed as is
 		return fmt.Errorf(`usage: ettle room <init|join|list|status>
 
   ettle room init <git-url>    start a room (creates + seeds it); the URL is the invite

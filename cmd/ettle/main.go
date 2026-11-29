@@ -701,6 +701,7 @@ func runEval(args []string) error {
 	groundModel := fs.String("ground-model", "", "verify cross-person tangles with this (stronger) model instead of --model; empty = same as --model")
 	_ = fs.Parse(args)
 	if len(fs.Args()) == 0 {
+		//lint:ignore ST1005 a usage message, printed as is
 		return fmt.Errorf("usage: ettle eval [--ab] [--samples K] <corpus.json>...\n       ettle eval --leak <leak-corpus.json>...\n       ettle eval --stability [--runs K] <corpus.json>...\n       ettle eval --superposition <super-corpus.json>...")
 	}
 	key := apiKey()
@@ -1182,7 +1183,6 @@ func runLeakEval(ctx context.Context, det *ettlemesh.Detector, paths []string) e
 // a near-zero rate here is the EXPECTED-but-now-MEASURED result, not an assumption.
 func runLeakInferenceEval(ctx context.Context, det *ettlemesh.Detector, paths []string) error {
 	var traps, leaked, inferredTotal, asQuestions int
-	var hits []eval.Leak
 	for _, path := range paths {
 		lc, err := eval.LoadLeakCorpus(path)
 		if err != nil {
@@ -1199,7 +1199,6 @@ func runLeakInferenceEval(ctx context.Context, det *ettlemesh.Detector, paths []
 			leaked += len(leaks)
 			inferredTotal += len(inferred)
 			asQuestions += len(questions)
-			hits = append(hits, leaks...)
 
 			verdict := "no sensitive inference"
 			if len(leaks) > 0 {
