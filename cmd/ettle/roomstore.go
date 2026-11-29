@@ -79,16 +79,10 @@ func saveRoomForDir(dir, spec, profile string) error {
 	return os.WriteFile(path, append(data, '\n'), 0o644)
 }
 
-// roomForDir finds the room governing `dir`: the LONGEST recorded path that is dir or
-// one of its ancestors, so a subdirectory can override the tree it sits in — the same
-// nearest-wins rule the old file walk had.
-func roomForDir(dir string) (roomFile, bool) {
-	rf, _, ok := roomForDirAt(dir)
-	return rf, ok
-}
-
-// roomForDirAt is roomForDir plus WHICH directory matched, so resolveRoom can compare
-// how near this answer is against a legacy file's.
+// roomForDirAt finds the room governing `dir`: the LONGEST recorded path that is dir
+// or one of its ancestors, so a subdirectory can override the tree it sits in — the
+// same nearest-wins rule the old file walk had. It also returns WHICH directory
+// matched, so resolveRoom can compare how near this answer is against a legacy file's.
 func roomForDirAt(dir string) (roomFile, string, bool) {
 	abs, err := filepath.Abs(dir)
 	if err != nil {

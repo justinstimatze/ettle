@@ -19,7 +19,7 @@ func busFor(name string, _ bool) (transport.Transport, error) {
 	case "", "inproc":
 		return transport.NewInProcess(), nil
 	case "nats":
-		return nil, fmt.Errorf("nats transport needs the tagged build: go run -tags nats ./cmd/ettle ...")
+		return nil, fmt.Errorf("nats transport needs the tagged build: go run -tags nats ./cmd/ettle")
 	default:
 		return nil, fmt.Errorf("unknown transport %q (inproc | file://<path> | leat://<repoDir> | linear://<room> | github://<owner>/<repo>[/<room>] | nats)", name)
 	}

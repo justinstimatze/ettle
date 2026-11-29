@@ -540,6 +540,24 @@ func readHorizonCache(target, me string) (string, error) {
 	return string(data), nil
 }
 
+// cachedHorizonContext is what the hook injects for (target, me) at now, aged by
+// the cache file's mtime (the render time).
+func cachedHorizonContext(target, me string, now time.Time) string {
+	block, err := readHorizonCache(target, me)
+	if err != nil || block == "" {
+		return ""
+	}
+	path, err := horizonCachePath(target, me)
+	if err != nil {
+		return ""
+	}
+	info, err := os.Stat(path)
+	if err != nil {
+		return ""
+	}
+	return horizonHookOutput(block, info.ModTime(), now)
+}
+
 // sessionStartOutput is the Claude Code SessionStart hook JSON: additionalContext
 // is injected into the session's context at start.
 type sessionStartOutput struct {
@@ -564,9 +582,15 @@ func runHorizonHook(args []string) error {
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	// Drain the hook payload so the pipe never blocks the caller — before any early
-	// return, or a no-op in a non-ettle project would leave the writer blocked.
-	_, _ = io.Copy(io.Discard, os.Stdin)
+	// Read the whole hook payload before any early return, or a no-op in a non-ettle
+	// project would leave the writer blocked. Only session_id and source are used.
+	var payload struct {
+		SessionID string `json:"session_id"`
+		Source    string `json:"source"`
+	}
+	if raw, err := io.ReadAll(os.Stdin); err == nil {
+		_ = json.Unmarshal(raw, &payload)
+	}
 
 	// Wired globally, this fires in every session of every project. A project with no
 	// room is not an error, it is simply not an ettle project: say nothing and exit 0.
@@ -581,13 +605,18 @@ func runHorizonHook(args []string) error {
 		target = *transportName
 	}
 
-	// Inject the cached horizon (instant). Absent/empty cache → inject nothing.
-	if block, err := readHorizonCache(target, who); err == nil && strings.TrimSpace(block) != "" {
-		var out sessionStartOutput
-		out.HookSpecificOutput.HookEventName = "SessionStart"
-		out.HookSpecificOutput.AdditionalContext = block
-		if data, mErr := json.Marshal(out); mErr == nil {
-			fmt.Println(string(data))
+	// Inject the cached horizon (instant), once per session: a resume already holds
+	// it, a compact restart may not. Absent/empty cache → inject nothing; a stale
+	// one → a one-line age notice.
+	if !horizonAlreadyInjected(payload.SessionID, payload.Source) {
+		if text := cachedHorizonContext(target, who, time.Now()); text != "" {
+			var out sessionStartOutput
+			out.HookSpecificOutput.HookEventName = "SessionStart"
+			out.HookSpecificOutput.AdditionalContext = text
+			if data, mErr := json.Marshal(out); mErr == nil {
+				fmt.Println(string(data))
+				markHorizonInjected(payload.SessionID)
+			}
 		}
 	}
 

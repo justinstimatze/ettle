@@ -29,6 +29,7 @@ import (
 // schema never has to match ettle's own.
 func runLinearDoc(args []string) error {
 	if len(args) == 0 {
+		//lint:ignore ST1005 a usage message, printed as is
 		return fmt.Errorf(`usage: ettle linear-doc upsert --room <name> --title <name> --content <text|->
 
   ettle linear-doc upsert    write one Document, titled --title, into the Linear

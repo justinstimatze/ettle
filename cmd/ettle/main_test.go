@@ -21,6 +21,7 @@ import (
 // to the code. Setting it once here closes the whole class rather than the two tests
 // that happened to leak: a test wanting its own log still calls t.Setenv and wins.
 func TestMain(m *testing.M) {
+	dropGitEnv()
 	dir, err := os.MkdirTemp("", "ettle-test-labels")
 	if err != nil {
 		panic(err)
