@@ -371,7 +371,7 @@ func renderHorizonBlock(res horizonResult, me string, now time.Time) string {
 		return strings.TrimSpace(b.String())
 	}
 	// Address the agent directly: this is context to act on, not a message to post.
-	fmt.Fprintf(&b, "You are %s's ettle agent. These are cross-person coordination tangles involving %s, surfaced privately for you — nothing is posted anywhere. When %s's current work touches one, raise it with them; don't dump the list unprompted. Firm = worth a look; soft = worth a question with the other person.\n", who, who, who)
+	fmt.Fprintf(&b, "You are %s's ettle agent. Coordination tangles involving %s, private to you (nothing is posted). Raise one only when the current work touches it. Firm = worth a look; soft = worth a question with the other person.\n", who, who)
 	// Every bus, not only Linear: muting is the only thing that stops a wrong tangle
 	// opening every session, and an agent that doesn't know how can't offer it.
 	// ettle_respond leads because the MCP server is the surface this is normally driven
@@ -381,7 +381,7 @@ func renderHorizonBlock(res horizonResult, me string, now time.Time) string {
 	// two negative ones, which is why the verdict log leans that way — see
 	// internal/tanglestate (Confirmed) and `ettle calibrate`.
 	if res.unanswered() {
-		b.WriteString("Tell ettle what these are, rather than living with them. `ettle_respond` with verdict `real` (a genuine conflict) keeps it on the horizon and stops ettle asking again; `not_real` (ettle shouldn't have raised it) or `handled` (real, and dealt with) stops it resurfacing and keeps it out of any escalation. From a shell without the tools loaded: `ettle confirm <kind> <the people in it>` for the first, `ettle mute --wrong` / `--handled` for the others; either `--clear` undoes it.\n")
+		b.WriteString("Tell ettle what these are with `ettle_respond`: `real` keeps it and stops the asking; `not_real` (wrongly raised) or `handled` (dealt with) stops it resurfacing. Shell: `ettle confirm <kind> <people>`, `ettle mute --wrong` / `--handled`; `--clear` undoes.\n")
 	}
 	if res.escalated != nil {
 		b.WriteString(shareLegend(res, who))
@@ -468,12 +468,12 @@ func shareLegend(res horizonResult, who string) string {
 	}
 	var b strings.Builder
 	if seen[tagEachSide] {
-		b.WriteString("A tangle flagged `each side sees it` is already surfacing privately for everyone in it: it reaches them at the start of their next session, with nothing for " +
-			who + " to do. Escalating it (the `ettle_escalate` tool, or `ettle escalate`) is a separate choice — it puts the tangle on a Linear issue, making it one shared artifact instead of several private views.\n")
+		b.WriteString("`each side sees it`: everyone in it already gets it privately; nothing for " +
+			who + " to do. `ettle_escalate` (or `ettle escalate`) would put it on one shared Linear issue.\n")
 	}
 	if seen[tagNotShared] {
-		b.WriteString("A tangle flagged `not yet shared` involves someone who doesn't publish to the bus, so they can't see it at all; if " +
-			who + " would want them to know, offer to escalate it (the `ettle_escalate` tool, or `ettle escalate`).\n")
+		b.WriteString("`not yet shared`: someone in it is off the bus and can't see it at all; offer `ettle_escalate` (or `ettle escalate`) if " +
+			who + " would want them told.\n")
 	}
 	return b.String()
 }
